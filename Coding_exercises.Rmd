@@ -20,8 +20,45 @@ LOAD DATA
 data("knz_bison")
 ```
 
+1 Create a new column in bison
+```{r}
+library(dplyr)
+library(ggplot2)
+glimpse(knz_bison)
 
+bison <- knz_bison %>%
+  mutate(obs_age = rec_year - animal_yob)
 
+```
 
+2. create a function
+```{r}
+filter_weight <- function(data, weight_threshold) {
+  data %>% filter(animal_weight >= weight_threshold)
+}
 
+bison_600 <- filter_weight(bison, 600)
+```
 
+3. create a boxplot and do a t test
+```{r}
+bison$animal_sex <- as.factor(bison$animal_sex)
+
+ggplot(bison, aes(x = animal_weight, y = animal_weight, fill = animal_sex)) + 
+  geom_boxplot() + labs(title = "Weight Between Male and Female Bison",
+x = "sex", 
+y = "weight (kg)"
+) + theme_minimal()
+```
+
+t-test
+```{r}
+bison_cleaned <- bison %>%
+  filter(!is.na(animal_weight), !is.na(animal_sex))
+
+t_test <- t.test(animal_weight ~ animal_sex, data = bison_cleaned)
+
+t_test
+```
+
+The p-val was statistically significant in terms of mean weight of male and female bison.
